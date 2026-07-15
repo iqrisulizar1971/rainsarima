@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Uji Stasioneritas - RainSARIMA{% endblock %}
+{% block page_title %}Uji Stasioneritas (ADF){% endblock %}
+{% block page_subtitle %}Augmented Dickey-Fuller test terhadap data curah hujan.{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm max-w-xl">
+  <p class="font-semibold text-slate-700 mb-4">Hasil Augmented Dickey-Fuller Test</p>
+  <table class="w-full text-sm">
+    <tbody class="divide-y divide-slate-100">
+      <tr><td class="py-2 text-slate-500">ADF Statistic</td><td class="py-2 text-right font-semibold">{{ r.adf.statistic }}</td></tr>
+      <tr><td class="py-2 text-slate-500">p-value</td><td class="py-2 text-right font-semibold">{{ r.adf.pvalue }}</td></tr>
+      <tr><td class="py-2 text-slate-500">Critical Value 1%</td><td class="py-2 text-right font-semibold">{{ r.adf.crit_1pct }}</td></tr>
+      <tr><td class="py-2 text-slate-500">Critical Value 5%</td><td class="py-2 text-right font-semibold">{{ r.adf.crit_5pct }}</td></tr>
+      <tr><td class="py-2 text-slate-500">Critical Value 10%</td><td class="py-2 text-right font-semibold">{{ r.adf.crit_10pct }}</td></tr>
+    </tbody>
+  </table>
+  {% if r.adf.stationary %}
+  <div class="mt-4 bg-emerald-50 text-emerald-600 text-sm font-medium rounded-lg px-4 py-3">
+    <i class="fa-solid fa-circle-check mr-1"></i> p-value &lt; 0.05 → Data sudah stasioner, tidak perlu differencing (d = 0).
+  </div>
+  {% else %}
+  <div class="mt-4 bg-amber-50 text-amber-600 text-sm font-medium rounded-lg px-4 py-3">
+    <i class="fa-solid fa-triangle-exclamation mr-1"></i> p-value ≥ 0.05 → Data belum stasioner, perlu differencing.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

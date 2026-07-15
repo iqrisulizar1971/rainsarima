@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Analisis Time Series - RainSARIMA{% endblock %}
+{% block page_title %}Analisis Time Series{% endblock %}
+{% block page_subtitle %}Eksplorasi pola data curah hujan bulanan.{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+  <p class="font-semibold text-slate-700 mb-3">Curah Hujan Bulanan ({{ r.model_info.period_start }} – {{ r.model_info.period_end }})</p>
+  <canvas id="chartFull" height="110"></canvas>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="text-xs text-slate-400">Rata-rata Curah Hujan</p>
+    <p class="text-2xl font-bold text-slate-800">{{ '%.2f'|format(r.values_actual|sum / r.values_actual|length) }} mm</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="text-xs text-slate-400">Curah Hujan Maksimum</p>
+    <p class="text-2xl font-bold text-slate-800">{{ r.values_actual|max }} mm</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="text-xs text-slate-400">Curah Hujan Minimum</p>
+    <p class="text-2xl font-bold text-slate-800">{{ r.values_actual|min }} mm</p>
+  </div>
+</div>
+
+<script>
+new Chart(document.getElementById('chartFull'), {
+  type: 'line',
+  data: {
+    labels: {{ r.labels_actual | tojson }},
+    datasets: [{ label: 'Curah Hujan', data: {{ r.values_actual | tojson }}, borderColor: '#2563eb', pointRadius: 0, borderWidth: 1.3, tension: 0.2 }]
+  },
+  options: { responsive: true, scales: { y: { title:{display:true,text:'mm'} }, x: { ticks:{maxTicksLimit:14} } } }
+});
+</script>
+{% endblock %}

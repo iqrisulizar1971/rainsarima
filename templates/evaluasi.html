@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi Model - RainSARIMA{% endblock %}
+{% block page_title %}Evaluasi Model{% endblock %}
+{% block page_subtitle %}Perbandingan hasil prediksi terhadap data aktual pada data testing.{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm text-center">
+    <p class="text-xs text-slate-400">MAE</p><p class="text-2xl font-bold text-blue-600">{{ r.metrics.mae }}</p><p class="text-[11px] text-slate-400">mm</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm text-center">
+    <p class="text-xs text-slate-400">RMSE</p><p class="text-2xl font-bold text-emerald-600">{{ r.metrics.rmse }}</p><p class="text-[11px] text-slate-400">mm</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm text-center">
+    <p class="text-xs text-slate-400">MAPE (sMAPE)</p><p class="text-2xl font-bold text-orange-500">{{ r.metrics.mape }}</p><p class="text-[11px] text-slate-400">%</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm text-center">
+    <p class="text-xs text-slate-400">R²</p><p class="text-2xl font-bold text-violet-600">{{ r.metrics.r2 }}</p>
+  </div>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+  <p class="font-semibold text-slate-700 mb-3">Aktual vs Prediksi (Data Testing: {{ r.model_info.test_start }} – {{ r.model_info.test_end }})</p>
+  <canvas id="chartEval" height="120"></canvas>
+</div>
+
+<p class="text-xs text-slate-400 max-w-2xl">
+  Catatan: MAPE dihitung sebagai sMAPE (symmetric MAPE) karena sebagian besar bulan kemarau
+  memiliki curah hujan mendekati 0 mm, yang membuat MAPE konvensional tidak stabil (nilainya
+  bisa meledak ketika nilai aktual mendekati nol).
+</p>
+
+<script>
+new Chart(document.getElementById('chartEval'), {
+  type: 'line',
+  data: {
+    labels: {{ r.labels_test | tojson }},
+    datasets: [
+      { label: 'Aktual', data: {{ r.values_test_actual | tojson }}, borderColor:'#2563eb', borderWidth:2, pointRadius:2, tension:0.2 },
+      { label: 'Prediksi', data: {{ r.values_test_pred | tojson }}, borderColor:'#f59e0b', borderDash:[5,4], borderWidth:2, pointRadius:2, tension:0.2 },
+    ]
+  },
+  options: { responsive: true, scales: { y: { title:{display:true,text:'mm'} } } }
+});
+</script>
+{% endblock %}

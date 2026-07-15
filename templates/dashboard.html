@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - RainSARIMA{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Ringkasan data dan performa model prediksi curah hujan.{% endblock %}
+
+{% block content %}
+
+<!-- STAT CARDS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+  <div class="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3 shadow-sm">
+    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+      <i class="fa-solid fa-chart-simple"></i>
+    </div>
+    <div>
+      <p class="text-xs text-slate-400">Jumlah Data</p>
+      <p class="text-xl font-bold text-slate-800">{{ r.model_info.n_obs }}</p>
+      <p class="text-[11px] text-slate-400">data bulanan</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3 shadow-sm">
+    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+      <i class="fa-solid fa-calendar-days"></i>
+    </div>
+    <div>
+      <p class="text-xs text-slate-400">Periode Data</p>
+      <p class="text-lg font-bold text-slate-800">{{ r.model_info.period_start }} – {{ r.model_info.period_end }}</p>
+      <p class="text-[11px] text-slate-400">({{ r.model_info.n_years }} Tahun)</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3 shadow-sm">
+    <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg">
+      <i class="fa-solid fa-wave-square"></i>
+    </div>
+    <div>
+      <p class="text-xs text-slate-400">Model Terbaik</p>
+      <p class="text-base font-bold text-slate-800 leading-tight">{{ r.model_info.order_text }}</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3 shadow-sm">
+    <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-lg">
+      <i class="fa-solid fa-bullseye"></i>
+    </div>
+    <div>
+      <p class="text-xs text-slate-400">MAPE (sMAPE)</p>
+      <p class="text-xl font-bold text-slate-800">{{ r.metrics.mape }} %</p>
+      <p class="text-[11px] text-slate-400">Performa Model</p>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="font-semibold text-slate-700 mb-3">Curah Hujan Aktual</p>
+    <canvas id="chartActual" height="230"></canvas>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="font-semibold text-slate-700 mb-3">Perbandingan Aktual vs Prediksi (Testing Set)</p>
+    <canvas id="chartCompare" height="230"></canvas>
+  </div>
+</div>
+
+<!-- 3 PANELS -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+  <!-- Evaluasi -->
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="font-semibold text-slate-700 mb-4">Hasil Evaluasi Model</p>
+    <div class="space-y-3 text-sm">
+      <div class="flex items-center justify-between">
+        <span class="flex items-center gap-2 text-slate-500"><i class="fa-solid fa-arrows-left-right text-blue-500"></i> MAE</span>
+        <span class="font-semibold text-slate-800">{{ r.metrics.mae }} mm</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="flex items-center gap-2 text-slate-500"><i class="fa-solid fa-square-root-variable text-emerald-500"></i> RMSE</span>
+        <span class="font-semibold text-slate-800">{{ r.metrics.rmse }} mm</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="flex items-center gap-2 text-slate-500"><i class="fa-solid fa-percent text-orange-500"></i> MAPE</span>
+        <span class="font-semibold text-slate-800">{{ r.metrics.mape }} %</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="flex items-center gap-2 text-slate-500"><i class="fa-solid fa-superscript text-violet-500"></i> R²</span>
+        <span class="font-semibold text-slate-800">{{ r.metrics.r2 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADF -->
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="font-semibold text-slate-700 mb-4">Hasil Uji Stasioneritas (ADF Test)</p>
+    <div class="space-y-2 text-sm">
+      <div class="flex items-center justify-between"><span class="text-slate-500">ADF Statistic</span><span class="font-semibold text-slate-800">{{ r.adf.statistic }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">p-value</span><span class="font-semibold text-slate-800">{{ r.adf.pvalue }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">Critical Value 1%</span><span class="font-semibold text-slate-800">{{ r.adf.crit_1pct }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">Critical Value 5%</span><span class="font-semibold text-slate-800">{{ r.adf.crit_5pct }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">Critical Value 10%</span><span class="font-semibold text-slate-800">{{ r.adf.crit_10pct }}</span></div>
+    </div>
+    {% if r.adf.stationary %}
+    <div class="mt-3 bg-emerald-50 text-emerald-600 text-xs font-medium rounded-lg px-3 py-2 text-center">
+      Data stasioner pada level (d = 0, D = 0)
+    </div>
+    {% else %}
+    <div class="mt-3 bg-amber-50 text-amber-600 text-xs font-medium rounded-lg px-3 py-2 text-center">
+      Data belum stasioner, perlu differencing
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Model info -->
+  <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+    <p class="font-semibold text-slate-700 mb-4">Informasi Model</p>
+    <div class="space-y-2 text-sm">
+      <div class="flex items-center justify-between"><span class="text-slate-500">Model</span><span class="font-semibold text-slate-800 text-right">{{ r.model_info.order_text }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">AIC</span><span class="font-semibold text-slate-800">{{ r.model_info.aic }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">BIC</span><span class="font-semibold text-slate-800">{{ r.model_info.bic }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">Log Likelihood</span><span class="font-semibold text-slate-800">{{ r.model_info.llf }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">Data Training</span><span class="font-semibold text-slate-800">{{ r.model_info.train_start }} – {{ r.model_info.train_end }}</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-500">Data Testing</span><span class="font-semibold text-slate-800">{{ r.model_info.test_start }} – {{ r.model_info.test_end }}</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AKSI CEPAT -->
+<div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+  <p class="font-semibold text-slate-700 mb-4">Aksi Cepat</p>
+  <div class="flex flex-wrap gap-3">
+    <a href="#" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium flex items-center gap-2 hover:bg-blue-700"><i class="fa-solid fa-upload"></i> Upload Data</a>
+    <a href="{{ url_for('analisis_page') }}" class="px-4 py-2 rounded-lg bg-emerald-500 text-white text-sm font-medium flex items-center gap-2 hover:bg-emerald-600"><i class="fa-solid fa-chart-line"></i> Analisis Time Series</a>
+    <a href="{{ url_for('stasioneritas_page') }}" class="px-4 py-2 rounded-lg bg-violet-500 text-white text-sm font-medium flex items-center gap-2 hover:bg-violet-600"><i class="fa-solid fa-magnifying-glass-chart"></i> Uji ADF</a>
+    <a href="#" class="px-4 py-2 rounded-lg bg-orange-500 text-white text-sm font-medium flex items-center gap-2 hover:bg-orange-600"><i class="fa-solid fa-gears"></i> Auto ARIMA</a>
+    <a href="#" class="px-4 py-2 rounded-lg bg-sky-500 text-white text-sm font-medium flex items-center gap-2 hover:bg-sky-600"><i class="fa-solid fa-play"></i> Train Model</a>
+    <a href="{{ url_for('forecast_page') }}" class="px-4 py-2 rounded-lg bg-rose-500 text-white text-sm font-medium flex items-center gap-2 hover:bg-rose-600"><i class="fa-solid fa-arrow-trend-up"></i> Forecast</a>
+    <a href="#" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium flex items-center gap-2 hover:bg-indigo-700"><i class="fa-solid fa-file-arrow-down"></i> Ekspor Hasil</a>
+  </div>
+</div>
+
+<script>
+const labelsActual = {{ r.labels_actual | tojson }};
+const valuesActual = {{ r.values_actual | tojson }};
+const labelsTest = {{ r.labels_test | tojson }};
+const valuesTestActual = {{ r.values_test_actual | tojson }};
+const valuesTestPred = {{ r.values_test_pred | tojson }};
+
+new Chart(document.getElementById('chartActual'), {
+  type: 'line',
+  data: {
+    labels: labelsActual,
+    datasets: [{
+      label: 'Aktual',
+      data: valuesActual,
+      borderColor: '#2563eb',
+      backgroundColor: 'rgba(37,99,235,0.08)',
+      borderWidth: 1.5,
+      pointRadius: 0,
+      tension: 0.25,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: true, position: 'top', align: 'end', labels:{boxWidth:12} } },
+    scales: {
+      x: { ticks: { maxTicksLimit: 10, autoSkip: true }, grid: { display: false } },
+      y: { title: { display: true, text: 'Curah Hujan (mm)' }, grid: { color: '#f1f5f9' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartCompare'), {
+  type: 'line',
+  data: {
+    labels: labelsTest,
+    datasets: [
+      { label: 'Aktual', data: valuesTestActual, borderColor: '#2563eb', borderWidth: 2, pointRadius: 0, tension: 0.25 },
+      { label: 'Prediksi', data: valuesTestPred, borderColor: '#f59e0b', borderDash: [5,4], borderWidth: 2, pointRadius: 0, tension: 0.25 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: true, position: 'top', align: 'end', labels:{boxWidth:12} } },
+    scales: {
+      x: { ticks: { maxTicksLimit: 8, autoSkip: true }, grid: { display: false } },
+      y: { title: { display: true, text: 'Curah Hujan (mm)' }, grid: { color: '#f1f5f9' } }
+    }
+  }
+});
+</script>
+{% endblock %}

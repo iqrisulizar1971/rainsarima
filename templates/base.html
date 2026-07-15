@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}RainSARIMA{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-[#f4f6fb] text-slate-800" style="font-family:'Poppins',sans-serif;">
+<div class="flex min-h-screen">
+
+  <!-- SIDEBAR -->
+  <aside class="w-64 bg-white border-r border-slate-100 flex-shrink-0 hidden lg:flex flex-col">
+    <div class="px-5 pt-6 pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white">
+          <i class="fa-solid fa-cloud-showers-heavy"></i>
+        </div>
+        <div>
+          <p class="font-bold text-slate-800 leading-tight">RainSARIMA</p>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-2 leading-snug">Model Prediksi Curah Hujan Berbasis SARIMA</p>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-3 px-3 space-y-0.5 text-sm">
+      {% set items = [
+        ('dashboard','fa-table-columns','Dashboard', url_for('dashboard')),
+        ('upload','fa-upload','Upload Data', '#'),
+        ('praproses','fa-broom','Praproses Data', '#'),
+        ('analisis','fa-chart-line','Analisis Time Series', url_for('analisis_page')),
+        ('stasioneritas','fa-magnifying-glass-chart','Uji Stasioneritas (ADF)', url_for('stasioneritas_page')),
+        ('identifikasi','fa-diagram-project','Identifikasi Model', '#'),
+        ('pelatihan','fa-gears','Pelatihan Model', '#'),
+        ('evaluasi','fa-square-poll-vertical','Evaluasi Model', url_for('evaluasi_page')),
+        ('forecast','fa-arrow-trend-up','Prediksi (Forecast)', url_for('forecast_page')),
+        ('visualisasi','fa-chart-area','Visualisasi', '#'),
+        ('ekspor','fa-file-arrow-down','Simpan & Ekspor', '#'),
+        ('riwayat','fa-clock-rotate-left','Riwayat Prediksi', '#'),
+        ('pengaturan','fa-gear','Pengaturan', '#'),
+      ] %}
+      {% for key,icon,label,href in items %}
+        <a href="{{ href }}"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg transition
+                  {% if active==key %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-500 hover:bg-slate-50{% endif %}">
+          <i class="fa-solid {{ icon }} w-4 text-center {% if active==key %}text-blue-600{% else %}text-slate-400{% endif %}"></i>
+          <span>{{ label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="p-4 border-t border-slate-100">
+      <p class="text-[11px] font-semibold text-slate-400 uppercase mb-2">Informasi Dataset</p>
+      <div class="bg-slate-50 rounded-lg p-3 text-[11px] text-slate-500 space-y-1">
+        <p><span class="text-slate-400">Dataset</span><br><span class="text-slate-700 font-medium">Curah_Hujan_DAS_Welang.xlsx</span></p>
+        <p class="pt-1"><span class="text-slate-400">Periode</span><br><span class="text-slate-700 font-medium">{{ r.model_info.period_start }} – {{ r.model_info.period_end }}</span></p>
+        <p class="pt-1"><span class="text-slate-400">Sumber</span><br><span class="text-slate-700 font-medium">BMKG &amp; BBWS Brantas</span></p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- TOP BAR -->
+    <header class="bg-white border-b border-slate-100 px-4 sm:px-8 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-slate-800">{% block page_title %}Dashboard{% endblock %}</h1>
+        <p class="text-xs text-slate-400">{% block page_subtitle %}Ringkasan data dan performa model prediksi curah hujan.{% endblock %}</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span>{{ r.generated_at }}</span>
+        <i class="fa-regular fa-circle-question"></i>
+      </div>
+    </header>
+
+    <main class="p-4 sm:p-8 space-y-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

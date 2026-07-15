@@ -1,0 +1,4 @@
+/* Sedikit polesan tambahan di luar utility class Tailwind */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+canvas { max-width: 100%; }
