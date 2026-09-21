@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
+import os
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.tsa.stattools import adfuller
 from sklearn.metrics import mean_squared_error, mean_absolute_error
@@ -14,13 +15,35 @@ st.set_page_config(
 
 st.title("📊 DASHBOARD PREDIKSI CURAH HUJAN (SARIMA)")
 
-# Fungsi Load Data dengan Cache
+# Fungsi Load Data dengan Cache & Multi-Path Fallback
 @st.cache_data
 def load_clean_data():
+    # Daftar jalur pencarian dataset (di dalam folder data/ maupun root)
+    possible_paths = [
+        os.path.join("data", "CHPasuruanBLN.xlsx"),
+        os.path.join("data", "CHPasuruanBLN.xlsx - Sheet1.csv"),
+        "CHPasuruanBLN.xlsx",
+        "CHPasuruanBLN.xlsx - Sheet1.csv"
+    ]
+    
+    file_path = None
+    for path in possible_paths:
+        if os.path.exists(path):
+            file_path = path
+            break
+            
+    if file_path is None:
+        st.error("File dataset tidak ditemukan di folder 'data/' maupun di direktori utama.")
+        st.stop()
+
     try:
-        data = pd.read_excel("CHPasuruanBLN.xlsx", usecols=['Bulan', 'Curah Hujan'])
-    except Exception:
-        data = pd.read_csv("CHPasuruanBLN.xlsx - Sheet1.csv", usecols=['Bulan', 'Curah Hujan'])
+        if file_path.endswith('.xlsx'):
+            data = pd.read_excel(file_path, usecols=['Bulan', 'Curah Hujan'])
+        else:
+            data = pd.read_csv(file_path, usecols=['Bulan', 'Curah Hujan'])
+    except Exception as e:
+        st.error(f"Gagal membaca file dataset ({file_path}): {e}")
+        st.stop()
     
     data['Bulan'] = pd.to_datetime(data['Bulan'])
     data.set_index('Bulan', inplace=True)
@@ -121,7 +144,6 @@ col_chart, col_table = st.columns([2, 1])
 with col_chart:
     st.subheader("📉 Grafik Tren & Hasil Prediksi Curah Hujan")
     
-    # Penyiapan dataframe untuk visualisasi st.line_chart
     df_plot = pd.DataFrame(index=data.index.union(future_dates))
     df_plot['Aktual / Historis'] = data['Curah Hujan']
     df_plot['Simulasi Evaluasi'] = pd.Series(forecast_eval, index=test.index)
